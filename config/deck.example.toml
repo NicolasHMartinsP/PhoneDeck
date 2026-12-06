@@ -1,18 +1,28 @@
 # deck.example.toml — exemplo de configuração do PhoneDeck
 #
-# Copie para ~/.config/phonedeck/deck.toml e edite.
+# Onde fica o arquivo de verdade:
+#   Linux:   ~/.config/phonedeck/deck.toml
+#   Windows: %APPDATA%\phonedeck\deck.toml
+# O mesmo arquivo funciona nos dois sistemas. O que um sistema não suportar
+# aparece desativado no celular, com o motivo (veja docs/plataformas.md).
 # Este arquivo é a ESPECIFICAÇÃO que o agente vai aprender a ler (Etapa 1).
 # Cada botão tem um id único (a chave depois de "botoes.") e uma ação.
 
 [servidor]
 porta = 8790
 
+[audio]
+# Dispositivo usado pelos sons com saida "mic" ou "pc+mic" (docs/audio-virtual.md)
+#   Linux:   "Deck Mic" (criado pelo agente)
+#   Windows: "CABLE Input" (VB-CABLE) ou a entrada do Voicemeeter
+dispositivo_virtual = "Deck Mic"
+
 # ---------------------------------------------------------------- páginas ---
 [[paginas]]
 id = "principal"
 nome = "Principal"
 botoes = ["copiar", "colar", "fechar-aba", "alternar-app",
-          "area-1", "area-2", "vol-mais", "vol-menos",
+          "area-anterior", "area-proxima", "area-2", "vol-mais", "vol-menos",
           "mic-mudo", "abrir-firefox", "abrir-obs", "som-aplausos"]
 
 [[paginas]]
@@ -21,7 +31,7 @@ nome = "Live"
 botoes = ["mic-mudo", "som-aplausos", "som-risada", "modo-live"]
 
 # ----------------------------------------------------------------- botões ---
-# Atalhos de teclado (teclado virtual via uinput)
+# Atalhos de teclado (teclado virtual: uinput no Linux, SendInput no Windows)
 [botoes.copiar]
 nome = "Copiar"
 icone = "edit-copy"
@@ -42,18 +52,25 @@ nome = "Voltar app"
 icone = "window-duplicate"
 acao = { tipo = "atalho", teclas = ["alt", "tab"] }
 
-# Áreas de trabalho (KWin via D-Bus)
-[botoes.area-1]
-nome = "Área 1"
-icone = "virtual-desktops"
-acao = { tipo = "area_de_trabalho", numero = 1 }
+# Áreas de trabalho
+#   direcao = "proxima" | "anterior"  → funciona no Linux (KDE) e no Windows
+#   numero = N                         → Linux (KDE); no Windows aparece desativado
+[botoes.area-anterior]
+nome = "◀ Área"
+icone = "go-previous"
+acao = { tipo = "area_de_trabalho", direcao = "anterior" }
+
+[botoes.area-proxima]
+nome = "Área ▶"
+icone = "go-next"
+acao = { tipo = "area_de_trabalho", direcao = "proxima" }
 
 [botoes.area-2]
 nome = "Área 2"
 icone = "virtual-desktops"
 acao = { tipo = "area_de_trabalho", numero = 2 }
 
-# Áudio (PipeWire)
+# Áudio (PipeWire/PulseAudio no Linux, Core Audio no Windows)
 [botoes.vol-mais]
 nome = "Vol +"
 icone = "audio-volume-high"
@@ -70,7 +87,9 @@ icone = "microphone-sensitivity-muted"
 acao = { tipo = "volume", alvo = "microfone", operacao = "alternar_mudo" }
 estado = "microfone_mudo"        # botão de estado: muda de cor quando mudo
 
-# Abrir programas (nome do arquivo .desktop)
+# Abrir programas. Use `deck apps` para ver os ids disponíveis no seu sistema:
+#   Linux:   nome do arquivo .desktop  (ex.: "firefox.desktop")
+#   Windows: AppID do Get-StartApps   (ex.: "Mozilla.Firefox" ou o caminho do .lnk)
 [botoes.abrir-firefox]
 nome = "Firefox"
 icone = "firefox"
@@ -102,4 +121,5 @@ acao = { tipo = "macro", passos = ["abrir-obs", "area-2"] }
 # [botoes.print]
 # nome = "Print"
 # icone = "camera-photo"
-# acao = { tipo = "comando", programa = "spectacle", args = ["-r"] }
+# acao = { tipo = "comando", programa = "spectacle", args = ["-r"] }     # Linux (KDE)
+# acao = { tipo = "comando", programa = "snippingtool", args = [] }     # Windows

@@ -21,4 +21,5 @@
 ## Diário de sessões
 
 <!-- Mais recente no topo. Máximo de 10 entradas. Formato: data · agente · o que foi feito · onde parou -->
+- 2026-12-06 · Claude · Arquitetura multiplataforma (Linux e Windows): docs/plataformas.md, ADR 0003, issues revisadas, nova issue #42 e milestone Etapa 2b (#43–#49) · parado antes da #1
 - 2026-12-06 · Claude · Estrutura inicial: AGENTS.md, ESTADO.md, ADRs, esqueleto do agente Python, CI, issues das etapas · parado antes da #1
