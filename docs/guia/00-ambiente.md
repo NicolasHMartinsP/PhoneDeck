@@ -2,6 +2,8 @@
 
 Tempo estimado: 20 a 40 minutos. O Android Studio só entra na Etapa 3.
 
+> Este guia é para o ambiente de **desenvolvimento** em CachyOS/Arch. Outras distros usam os mesmos programas com outro gerenciador de pacotes. O guia para desenvolver e testar no **Windows** entra na Etapa 2b.
+
 ## 1. Clonar e rodar o setup
 
 ```bash

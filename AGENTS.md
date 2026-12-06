@@ -6,13 +6,13 @@ Este é o arquivo **canônico** de contexto do projeto. O `CLAUDE.md` só import
 
 **PhoneDeck** transforma um Android parado (Galaxy A16 5G) num **stream deck sem fio** para o PC. Depois vêm um dashboard estilo PhoneBox, uma área de servidor e um servidor de Minecraft.
 
-- **Agente (PC):** Python, em `agent/`. Executa as ações: teclado virtual (uinput/evdev), volume (PipeWire), áreas de trabalho (KWin/D-Bus), apps e sons.
+- **Agente (PC):** Python, em `agent/`. **Multiplataforma (Linux e Windows)** com *portas e adaptadores*: o núcleo só conhece contratos (`portas.py`), e cada sistema tem seus adaptadores (`adaptadores/linux/`, `adaptadores/windows/`, `adaptadores/comum/`). Linux primeiro; Windows na Etapa 2b.
 - **App (celular):** React + TypeScript, em `app/`. Grade de botões. Primeiro roda no navegador, depois vira APK com Tauri 2.
 - **Comunicação:** WebSocket com JSON na rede local. O celular envia só o **ID do botão**; o PC decide o que fazer.
-- **Ambiente do dono:** CachyOS, KDE Plasma 6, Wayland, shell fish.
+- **Ambiente de desenvolvimento do dono:** CachyOS, KDE Plasma 6, Wayland, shell fish. É só onde ele testa: **não escreva código ou docs que assumam esse ambiente** fora dos adaptadores.
 - **Rust:** etapa opcional futura (módulo via PyO3). **Não sugira Rust antes disso.**
 
-Detalhes: `docs/arquitetura.md`. Decisões e porquês: `docs/decisoes/`.
+Detalhes: `docs/arquitetura.md` (estrutura) e `docs/plataformas.md` (Linux × Windows). Decisões e porquês: `docs/decisoes/`.
 
 ## 2. Projeto de aprendizado: o dono escreve, você guia
 
@@ -51,6 +51,7 @@ Atalhos: `/inicio-sessao` e `/fim-sessao` (Claude Code em `.claude/commands/`, A
 - **Idioma:** docs, issues, commits e comentários em **pt-BR**. Identificadores do código podem ser pt-BR ou inglês, desde que consistentes; os modelos de configuração espelham as chaves do `deck.toml` (pt-BR).
 - **Segurança:** o agente executa ações no PC. Nunca aceite comandos arbitrários pela rede; o celular só manda IDs de botões definidos no `deck.toml`.
 - **Não adicione dependências** que a issue não pede sem explicar o motivo no PR.
+- **Código específico de sistema só dentro de `adaptadores/`.** Dependências de um sistema só usam marcador de ambiente (`"evdev; sys_platform == 'linux'"`). O que não existe num sistema vira **capacidade indisponível**, nunca um erro.
 
 ## 5. Comandos
 
@@ -85,7 +86,8 @@ Marque o que é **[bloqueante]** e o que é **[sugestão]**. Diga também o que 
 AGENTS.md            ← você está aqui (contexto para IAs)
 docs/ESTADO.md       ← onde paramos (ler sempre primeiro)
 docs/roadmap.md      ← etapas e issues
-docs/arquitetura.md  ← componentes e protocolo
+docs/arquitetura.md  ← componentes, portas/adaptadores e protocolo
+docs/plataformas.md  ← como cada função funciona no Linux e no Windows
 docs/decisoes/       ← registros de decisão (ADR)
 docs/pesquisa/       ← anotações de investigação (D-Bus, PipeWire…)
 docs/guia/           ← guias passo a passo
