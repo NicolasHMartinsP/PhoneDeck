@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  tamanho-pr:
+    name: Tamanho do PR (máx. 1000 linhas)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Contar linhas alteradas (sem lockfiles)
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          total=$(git diff --numstat "$BASE"...HEAD -- . \
+                    ':(exclude)**/uv.lock' ':(exclude)**/pnpm-lock.yaml' ':(exclude)**/Cargo.lock' \
+                  | awk '$1 != "-" { s += $1 + $2 } END { print s + 0 }')
+          echo "Linhas alteradas: $total"
+          echo "### Tamanho do PR: $total linhas (limite 1000)" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$total" -gt 1000 ]; then
+            echo "::error::PR com $total linhas. O limite é 1000: divida a issue em partes menores."
+            exit 1
+          elif [ "$total" -gt 400 ]; then
+            echo "::warning::PR com $total linhas. O ideal é até 400."
+          fi
+
+  agente:
+    name: Agente (Python)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: agent
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Instalar dependências
+        run: uv sync --locked
+      - name: Lint (ruff)
+        run: uv run ruff check .
+      - name: Formatação (ruff)
+        run: uv run ruff format --check .
+      - name: Testes (pytest)
+        run: uv run pytest
+
+  app:
+    name: App (React + TS)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Existe app?
+        id: check
+        run: |
+          if [ -f app/package.json ]; then echo "existe=true" >> "$GITHUB_OUTPUT"; else echo "existe=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: pnpm/action-setup@v4
+        if: steps.check.outputs.existe == 'true'
+        with:
+          version: 10
+      - uses: actions/setup-node@v4
+        if: steps.check.outputs.existe == 'true'
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: app/pnpm-lock.yaml
+      - name: Instalar, checar tipos e build
+        if: steps.check.outputs.existe == 'true'
+        working-directory: app
+        run: |
+          pnpm install --frozen-lockfile
+          pnpm exec tsc --noEmit
+          pnpm run build
+      - name: App ainda não criado
+        if: steps.check.outputs.existe != 'true'
+        run: echo "app/ ainda vazio (Etapa 3). Pulando."

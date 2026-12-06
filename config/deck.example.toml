@@ -1,0 +1,105 @@
+# deck.example.toml — exemplo de configuração do PhoneDeck
+#
+# Copie para ~/.config/phonedeck/deck.toml e edite.
+# Este arquivo é a ESPECIFICAÇÃO que o agente vai aprender a ler (Etapa 1).
+# Cada botão tem um id único (a chave depois de "botoes.") e uma ação.
+
+[servidor]
+porta = 8790
+
+# ---------------------------------------------------------------- páginas ---
+[[paginas]]
+id = "principal"
+nome = "Principal"
+botoes = ["copiar", "colar", "fechar-aba", "alternar-app",
+          "area-1", "area-2", "vol-mais", "vol-menos",
+          "mic-mudo", "abrir-firefox", "abrir-obs", "som-aplausos"]
+
+[[paginas]]
+id = "live"
+nome = "Live"
+botoes = ["mic-mudo", "som-aplausos", "som-risada", "modo-live"]
+
+# ----------------------------------------------------------------- botões ---
+# Atalhos de teclado (teclado virtual via uinput)
+[botoes.copiar]
+nome = "Copiar"
+icone = "edit-copy"
+acao = { tipo = "atalho", teclas = ["ctrl", "c"] }
+
+[botoes.colar]
+nome = "Colar"
+icone = "edit-paste"
+acao = { tipo = "atalho", teclas = ["ctrl", "v"] }
+
+[botoes.fechar-aba]
+nome = "Fechar aba"
+icone = "tab-close"
+acao = { tipo = "atalho", teclas = ["ctrl", "w"] }
+
+[botoes.alternar-app]
+nome = "Voltar app"
+icone = "window-duplicate"
+acao = { tipo = "atalho", teclas = ["alt", "tab"] }
+
+# Áreas de trabalho (KWin via D-Bus)
+[botoes.area-1]
+nome = "Área 1"
+icone = "virtual-desktops"
+acao = { tipo = "area_de_trabalho", numero = 1 }
+
+[botoes.area-2]
+nome = "Área 2"
+icone = "virtual-desktops"
+acao = { tipo = "area_de_trabalho", numero = 2 }
+
+# Áudio (PipeWire)
+[botoes.vol-mais]
+nome = "Vol +"
+icone = "audio-volume-high"
+acao = { tipo = "volume", alvo = "saida", operacao = "aumentar", passo = 5 }
+
+[botoes.vol-menos]
+nome = "Vol −"
+icone = "audio-volume-low"
+acao = { tipo = "volume", alvo = "saida", operacao = "diminuir", passo = 5 }
+
+[botoes.mic-mudo]
+nome = "Mic"
+icone = "microphone-sensitivity-muted"
+acao = { tipo = "volume", alvo = "microfone", operacao = "alternar_mudo" }
+estado = "microfone_mudo"        # botão de estado: muda de cor quando mudo
+
+# Abrir programas (nome do arquivo .desktop)
+[botoes.abrir-firefox]
+nome = "Firefox"
+icone = "firefox"
+acao = { tipo = "abrir_app", app = "firefox.desktop" }
+
+[botoes.abrir-obs]
+nome = "OBS"
+icone = "com.obsproject.Studio"
+acao = { tipo = "abrir_app", app = "com.obsproject.Studio.desktop" }
+
+# Sons (soundboard). saida: "pc", "mic" ou "pc+mic" (ver docs/audio-virtual.md)
+[botoes.som-aplausos]
+nome = "Aplausos"
+icone = "audio-x-generic"
+acao = { tipo = "som", arquivo = "~/Músicas/deck/aplausos.ogg", saida = "pc+mic" }
+
+[botoes.som-risada]
+nome = "Risada"
+icone = "audio-x-generic"
+acao = { tipo = "som", arquivo = "~/Músicas/deck/risada.ogg", saida = "pc+mic" }
+
+# Macro: executa outros botões em sequência
+[botoes.modo-live]
+nome = "Modo live"
+icone = "media-record"
+acao = { tipo = "macro", passos = ["abrir-obs", "area-2"] }
+
+# Comando livre (use com cuidado: roda no seu usuário)
+# [botoes.print]
+# nome = "Print"
+# icone = "camera-photo"
+# acao = { tipo = "comando", programa = "spectacle", args = ["-r"] }

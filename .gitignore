@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/
+*.egg-info/
+
+# Node / app
+node_modules/
+app/dist/
+app/src-tauri/target/
+app/src-tauri/gen/android/**/build/
+*.apk
+*.aab
+*.keystore
+*.jks
+
+# Configs locais e segredos
+.env
+deck.toml
+*.local.toml
+
+# Editores / SO
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store

@@ -1,0 +1,30 @@
+[project]
+name = "phonedeck-agent"
+version = "0.1.0"
+description = "Agente do PhoneDeck: executa no PC as ações do stream deck do celular"
+readme = "README.md"
+authors = [{ name = "Nicolas H. Martins P." }]
+requires-python = ">=3.12"
+# As dependências entram conforme as issues pedirem: uv add <pacote>
+dependencies = []
+
+[project.scripts]
+deck = "phonedeck_agent.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.8"]
+
+[build-system]
+requires = ["uv_build>=0.9,<0.12"]
+build-backend = "uv_build"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+# E/F: erros básicos · I: ordem dos imports · UP: Python moderno · B: bugs comuns · SIM: simplificações
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
